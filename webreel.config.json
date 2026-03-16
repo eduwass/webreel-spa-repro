@@ -1,0 +1,42 @@
+{
+  "$schema": "https://webreel.dev/schema/v1.json",
+  "outDir": ".",
+  "defaultDelay": 600,
+  "baseUrl": "http://localhost:3333",
+  "viewport": "desktop",
+
+  "videos": {
+    "spa-bug": {
+      "url": "/",
+      "output": "recordings/spa-bug.mp4",
+      "waitFor": { "text": "Welcome to SPA Demo" },
+      "steps": [
+        { "action": "pause", "ms": 2000 },
+        { "action": "screenshot", "output": "recordings/01-home.png", "description": "Home page" },
+        { "action": "click", "text": "About", "delay": 1500, "description": "SPA navigate to About" },
+        { "action": "pause", "ms": 2000 },
+        { "action": "screenshot", "output": "recordings/02-about.png", "description": "About page" },
+        { "action": "click", "text": "Contact", "delay": 1500, "description": "SPA navigate to Contact" },
+        { "action": "pause", "ms": 2000 },
+        { "action": "screenshot", "output": "recordings/03-contact.png", "description": "Contact page" }
+      ]
+    },
+
+    "spa-fix": {
+      "url": "/",
+      "output": "recordings/spa-fix.mp4",
+      "spa": true,
+      "waitFor": { "text": "Welcome to SPA Demo" },
+      "steps": [
+        { "action": "pause", "ms": 2000 },
+        { "action": "screenshot", "output": "recordings/fix-01-home.png", "description": "Home page" },
+        { "action": "click", "text": "About", "delay": 1500, "description": "SPA navigate to About" },
+        { "action": "pause", "ms": 2000 },
+        { "action": "screenshot", "output": "recordings/fix-02-about.png", "description": "About page" },
+        { "action": "click", "text": "Contact", "delay": 1500, "description": "SPA navigate to Contact" },
+        { "action": "pause", "ms": 2000 },
+        { "action": "screenshot", "output": "recordings/fix-03-contact.png", "description": "Contact page" }
+      ]
+    }
+  }
+}

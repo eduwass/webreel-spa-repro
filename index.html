@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SPA Navigation Demo</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0a0a0a; color: #e5e5e5; }
+    nav { display: flex; gap: 16px; padding: 20px 32px; border-bottom: 1px solid #262626; background: #111; }
+    nav a { color: #60a5fa; text-decoration: none; font-weight: 600; padding: 8px 16px; border-radius: 8px; transition: background 0.2s; }
+    nav a:hover { background: #1e3a5f; }
+    nav a.active { background: #1e3a5f; color: #93c5fd; }
+    #app { padding: 48px 32px; max-width: 800px; margin: 0 auto; }
+    h1 { font-size: 2.5rem; font-weight: 800; margin-bottom: 16px; }
+    p { color: #a3a3a3; font-size: 1.1rem; line-height: 1.7; margin-bottom: 12px; }
+    .card { background: #141414; border: 1px solid #262626; border-radius: 12px; padding: 24px; margin-top: 24px; }
+    .card h2 { font-size: 1.2rem; margin-bottom: 8px; }
+    .badge { display: inline-block; background: #22c55e; color: #000; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 4px; margin-bottom: 16px; }
+    .badge.blue { background: #3b82f6; color: #fff; }
+    .badge.amber { background: #f59e0b; color: #000; }
+  </style>
+</head>
+<body>
+  <nav id="nav"></nav>
+  <div id="app"></div>
+
+  <script>
+    const pages = {
+      '/': {
+        title: 'Home',
+        render: () => `
+          <span class="badge">Home</span>
+          <h1>Welcome to SPA Demo</h1>
+          <p>This is a minimal single-page application that uses <code>history.pushState</code> for client-side navigation — the same mechanism used by Next.js, Inertia.js, React Router, SvelteKit, and other SPA frameworks.</p>
+          <p>Click the navigation links above to change pages without a full reload.</p>
+          <div class="card">
+            <h2>Why this matters for WebReel</h2>
+            <p>WebReel's <code>chrome-headless-shell</code> freezes video frames after SPA navigation because its compositor doesn't update on DOM-only changes.</p>
+          </div>
+        `
+      },
+      '/about': {
+        title: 'About',
+        render: () => `
+          <span class="badge blue">About</span>
+          <h1>About Page</h1>
+          <p>This page was loaded via <code>history.pushState</code> — no full page reload occurred. The DOM was swapped via JavaScript, exactly like React Router or Inertia.js would do it.</p>
+          <div class="card">
+            <h2>The Bug</h2>
+            <p>If you record this with WebReel (without the <code>spa</code> fix), the video will freeze on the Home page. You'll never see this About page in the recording, even though the steps execute correctly.</p>
+          </div>
+        `
+      },
+      '/contact': {
+        title: 'Contact',
+        render: () => `
+          <span class="badge amber">Contact</span>
+          <h1>Contact Page</h1>
+          <p>Third page — proving the fix works across multiple SPA navigations, not just one.</p>
+          <div class="card">
+            <h2>Expected Result</h2>
+            <p>With <code>"spa": true</code> in the WebReel config, the video should show all three pages: Home → About → Contact, with cursor animations and smooth transitions.</p>
+          </div>
+        `
+      }
+    };
+
+    function navigate(path) {
+      history.pushState({}, '', path);
+      render();
+    }
+
+    function render() {
+      const path = location.pathname;
+      const page = pages[path] || pages['/'];
+
+      document.getElementById('nav').innerHTML = Object.entries(pages)
+        .map(([p, pg]) => `<a href="${p}" class="${p === path ? 'active' : ''}" data-link>${pg.title}</a>`)
+        .join('');
+
+      document.getElementById('app').innerHTML = page.render();
+      document.title = `${page.title} — SPA Demo`;
+
+      document.querySelectorAll('[data-link]').forEach(link => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          navigate(link.getAttribute('href'));
+        });
+      });
+    }
+
+    window.addEventListener('popstate', render);
+    render();
+  </script>
+</body>
+</html>
